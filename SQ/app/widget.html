@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice</title>
+
+  <!-- Zoho SDK + libs -->
+  <script src="https://live.zwidgets.com/js-sdk/1.1/ZohoEmbededAppSDK.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif !important; font-size: 13px; margin: 0; padding: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+    .quotation-wrapper { border: 2px solid rgb(142,142,142); padding: 15px; width: 100%; box-sizing: border-box; }
+    .no-border td, .no-border th { border: none !important; }
+    .header-table { vertical-align: middle; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .terms li { margin-bottom: 4px; }
+    .footer { font-size: 12px; text-align: center; margin-top: 10px; }
+    #download-button { background: #4CAF50; color: white; border: none; padding: 6px 12px; margin: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<button id="download-button">Download PDF</button>
+
+<div class="quotation-wrapper" id="invoice" style="padding: 10px;">
+
+  <!-- HEADER -->
+  <table class="no-border">
+    <tr>
+      <td style="width:36%;">
+        <img src="CPCDiagnostics.jpg" style="max-width:140px;">
+      </td>
+      <td colspan="3" class="center bold" style="width:40%;">
+        <h3>SPARE QUOTATION</h3>
+      </td>
+      <td class="header-table" style="width:36%;">
+        <div><b>QUOTATION NO.:</b> <span id="quotation-number"></span></div>
+        <div><b>DATE:</b> <span id="created-time"></span></div>
+      </td>
+    </tr>
+  </table>
+
+  <b>To</b><br>
+  <span id="to-name"></span><br>
+  <span id="to-line1"></span><br>
+  <span id="to-line2"></span><br>
+
+  <!-- BILL TO / SHIP TO -->
+  <table style="margin-top: 8px;">
+    <tr>
+      <td style="width:50%;">
+        <b>Bill To</b><br>
+        <span id="bill-name"></span><br>
+        <span id="bill-line1"></span><br>
+      </td>
+      <td style="width:50%;">
+        <b>Ship To</b><br>
+        <span id="ship-name"></span><br>
+        <span id="ship-line1"></span><br>
+        <span id="ship-line2"></span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- SUBJECT -->
+  <table class="no-border" style="margin-top: 8px;">
+    <tr>
+      <td>
+        <b>Sub: Spare Quotation</b><br>
+        Ref. Serial No.: <span id="serialNo"></span><br>
+        Instrument: <span id="instrument"></span><br>
+        Contract: <span id="contract"></span><br><br>
+        We thank you for your valuable enquiry & please find below the quotation for the same:
+      </td>
+    </tr>
+  </table>
+
+  <!-- TABLE -->
+  <table style="margin-top: 8px;">
+    <thead>
+      <tr class="center bold">
+        <th>SL No.</th>
+        <th>Part Description</th>
+        <th>Part No.</th>
+        <th>Unit Price (Rs)</th>
+        <th>Qty(Nos)</th>
+        <th>Dis %</th>
+        <th>Dis Value (Rs)</th>
+        <th>GST %</th>
+        <th>Amount (Rs)</th>
+      </tr>
+    </thead>
+    <tbody id="table-data">
+      <tr id="total-row">
+        <td colspan="8" class="right bold">Line Amount</td>
+        <td class="center bold"><span id="lineamount"></span></td>
+      </tr>
+      <tr>
+        <td colspan="8" class="right bold">Tax Amount</td>
+        <td class="center bold"><span id="taxamount"></span></td>
+      </tr>
+      <tr>
+        <td colspan="8" class="right bold">Total</td>
+        <td class="center bold"><span id="net-price"></span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- AMOUNT IN WORDS -->
+  <table class="no-border" style="margin-top: 4px;">
+    <tr>
+      <td><b>Amount in words:</b> <span id="amountInWords"></span></td>
+    </tr>
+  </table>
+
+  <!-- TERMS -->
+  <div style="margin-top: 8px;">
+    <b>Terms and Conditions:</b>
+    <ol class="terms" style="margin-top: 4px;">
+      <li>Proposal Validity: 21 days</li>
+      <li>Payment 100% advance through NEFT / Cheque</li>
+      <li>Cheque in favour of “CPC Diagnostics Pvt. Ltd.”</li>
+      <li>Estimated delivery: 7-10 days on stock availability or 30-45 days from date of P.O.</li>
+    </ol>
+  </div>
+
+  <!-- BANK DETAILS -->
+  <div style="margin-top: 6px;">
+    <b>ACCOUNT DETAILS FOR CPC DIAGNOSTICS PVT LTD</b><br>
+    1. CITI BANK ACCOUNT NO. 0344609004 & IFSC CODE CITI0000003<br>
+    2. UPI ID - everlife@citibank<br><br>
+    (Note: Payment below Rs 1 lakh only to be made via UPI)
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <b><i>THIS IS AN ELECTRONICALLY GENERATED STATEMENT HENCE SIGNATURE NOT REQUIRED</i><br><br>
+    CORPORATE OFFICE<br></b>
+    No. 70/6, Old No.108/6, 4th floor, Westminster Dr.Radhakrishnan Salai, Mylapore, Chennai - 600004.<br>
+    Phone No: 044-23460168/169
+  </div>
+
+</div>
+
+<script>
+  ZOHO.embeddedApp.on("PageLoad", function (data) {
+    let EntityId = data.EntityId[0];
+
+    ZOHO.CRM.API.getRecord({ Entity: "Spare_Part_Quotation", RecordID: EntityId })
+      .then(async function (resp) {
+        const rec = resp.data[0];
+        console.log("Quotation module:- ", rec);
+        console.log("ID:- ", rec.id);
+
+        // Header
+        document.getElementById("quotation-number").textContent = rec.Name || "";
+        document.getElementById("created-time").textContent = formatDate(new Date());
+
+        // To / Bill / Ship
+        document.getElementById("to-name").textContent = rec.Customer_Name?.name || "";
+        document.getElementById("to-line1").textContent = rec.Contact_Person_Name?.name || "";
+        document.getElementById("to-line2").textContent = rec.Contact_Phone || "";
+
+        document.getElementById("ship-line1").textContent = rec.Shipping_Street || "";
+        document.getElementById("ship-line2").textContent = rec.Shipping_City || "";
+
+        document.getElementById("bill-name").textContent = rec.Customer_Name?.name || "";
+        document.getElementById("bill-line1").textContent = rec.Billing_Address || "";
+
+        // Subject / related fetches
+        if (rec.Spare_Part_Request?.id) {
+          ZOHO.CRM.API.getRecord({ Entity: "Spare_Part_Request", RecordID: rec.Spare_Part_Request.id })
+            .then(function (rpd) {
+              const spr = rpd.data[0];
+              console.log("Spare part module", spr);
+              document.getElementById("ship-name").textContent = spr.Delivery_Address || "";
+            });
+        }
+
+        if (rec.Service_Request?.id) {
+          ZOHO.CRM.API.getRecord({ Entity: "Service_Request", RecordID: rec.Service_Request.id })
+            .then(function (rid) {
+              const sr = rid.data[0];
+              console.log("SR module", sr);
+              document.getElementById("serialNo").textContent = sr.Serial_No?.name || "";
+
+              document.getElementById("instrument").textContent = rec.Instrument_Name?.name || "";
+              document.getElementById("contract").textContent = rec.Contract_Type || "";
+
+              // Items Table
+              const tbody = document.getElementById("table-data");
+              let Line_Total = 0;
+              if (rec.Spare_Part && rec.Spare_Part.length) {
+                rec.Spare_Part.forEach((item, i) => {
+                  let tr = document.createElement("tr");
+                  const amount = (Number(item.Item_LP_Price || 0) * Number(item.Quantity || 0)) - Number(item.Discount_Rs1 || 0);
+                  tr.innerHTML = `
+                    <td class="center">${i + 1}</td>
+                    <td>${item.Spare_Part_Name1?.name || ""}</td>
+                    <td>${item.Product_Code || ""}</td>
+                    <td class="right">${item.Item_LP_Price || "0"}</td>
+                    <td class="center">${item.Quantity || "0"}</td>
+                    <td class="center">${item.Discount_in || "0"}</td>
+                    <td class="right">${item.Discount_Rs1 || "0"}</td>
+                    <td class="center">${item.GST_Rate || "0"}</td>
+                    <td class="right">${amount.toFixed(2)}</td>
+                  `;
+                  Line_Total += amount;
+                  tbody.insertBefore(tr, document.getElementById("total-row"));
+                });
+              }
+
+              document.getElementById("net-price").textContent = rec.Aggregate_Total || "0";
+              document.getElementById("amountInWords").textContent = numberToWords(rec.Aggregate_Total) || "Zero";
+              document.getElementById("lineamount").textContent = Line_Total.toFixed(2);
+              document.getElementById("taxamount").textContent = (Number(rec.Aggregate_GST || 0)).toFixed(2);
+            });
+        }
+
+        // ========= Helpers =========
+        function formatDate(date) {
+          const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+          return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        }
+
+        function numberToWords(num) {
+          const a = ['', 'one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+          const b = ['', '', 'twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+
+          function convert_hundreds(n) {
+            if (n < 20) return a[n];
+            if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : '');
+            return a[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + convert_hundreds(n % 100) : '');
+          }
+          function convert_thousands(n) {
+            if (n < 1000) return convert_hundreds(n);
+            if (n < 1000000) return convert_thousands(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + convert_hundreds(n % 1000) : '');
+            return '';
+          }
+
+          num = parseFloat(num || 0).toFixed(2);
+          const parts = String(num).split('.');
+          const integerPart = parseInt(parts[0], 10);
+          const decimalPart = parseInt(parts[1], 10);
+
+          let words = '';
+          if (integerPart > 0) words += convert_thousands(integerPart) + ' rupees';
+          if (decimalPart > 0) words += (words ? ' and ' : '') + convert_hundreds(decimalPart) + ' paise.';
+          return words || 'zero';
+        }
+
+        // ========= PDF Generate + Attach (Blob/File) =========
+        document.getElementById("download-button").addEventListener("click", async function () {
+          const btn = this;
+          const originalText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = "Generating PDF...";
+
+          try {
+            const element = document.getElementById("invoice");
+
+            // Inline images to avoid taint
+            async function inlineImages(root) {
+              const imgs = Array.from(root.querySelectorAll('img'));
+              await Promise.all(imgs.map(img => new Promise(resolve => {
+                if (!img.src || img.src.startsWith('data:')) return resolve();
+                const tmp = new Image();
+                tmp.crossOrigin = 'anonymous';
+                tmp.onload = function () {
+                  try {
+                    const c = document.createElement('canvas');
+                    c.width = tmp.naturalWidth || tmp.width;
+                    c.height = tmp.naturalHeight || tmp.height;
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(tmp, 0, 0);
+                    img.src = c.toDataURL('image/png');
+                  } catch (e) { console.warn('inline convert failed for', img.src, e); }
+                  resolve();
+                };
+                tmp.onerror = function () { console.warn('image load failed (keeping src):', img.src); resolve(); };
+                tmp.src = img.src;
+              })));
+            }
+            await inlineImages(element);
+
+            // Render element to canvas
+            const canvas = await html2canvas(element, {
+              scale: 2,
+              useCORS: true,
+              allowTaint: false,
+              scrollY: -window.scrollY
+            });
+
+            // Build PDF via jsPDF
+            const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF || window.jspdf;
+            if (!jsPDFConstructor) throw new Error('jsPDF not found');
+
+            const pdf = new jsPDFConstructor('p', 'mm', 'a4');
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+
+            const pxToMm = px => px * 0.264583;
+            const imgData = canvas.toDataURL('image/jpeg', 1.0);
+            const imgWmm = pxToMm(canvas.width);
+            const imgHmm = pxToMm(canvas.height);
+
+            const margin = 5; // mm
+            const usableW = pageW - margin * 2;
+            const usableH = pageH - margin * 2;
+            const scale = Math.min(usableW / imgWmm, usableH / imgHmm, 1);
+            const finalW = imgWmm * scale;
+            const finalH = imgHmm * scale;
+            const x = (pageW - finalW) / 2;
+            const y = (pageH - finalH) / 2;
+
+            pdf.addImage(imgData, 'JPEG', x, y, finalW, finalH, undefined, 'FAST');
+
+            // ✅ Get a real Blob (not base64)
+            const pdfBlob = pdf.output('blob');
+
+            // Optional: local download for the user
+            {
+              const url = URL.createObjectURL(pdfBlob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'Quotation.pdf';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+            }
+
+            // ✅ Upload the File directly to Zoho as an attachment
+            const attachResp = await ZOHO.CRM.API.attachFile({
+              Entity: "Spare_Part_Quotation",
+              RecordID: rec.id,
+              File: { Name: `Quotation.pdf`, Content: pdfBlob },
+              // If your SDK build expects an object wrapper, use:
+              // File: { file }
+            });
+
+            console.log('Attach response', attachResp);
+            const ok = attachResp && attachResp.data && attachResp.data[0] && attachResp.data[0].code === 'SUCCESS';
+            alert(ok ? '✅ PDF attached successfully.' : '⚠️ Attachment may have failed. Check console.');
+
+          } catch (err) {
+            console.error('PDF generation/upload error:', err);
+            alert('❌ Error generating/uploading PDF. See console.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = originalText;
+          }
+        });
+      });
+  });
+
+  ZOHO.embeddedApp.init();
+</script>
+
+</body>
+</html>
